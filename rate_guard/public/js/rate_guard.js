@@ -86,6 +86,17 @@
 		"Payment Entry Deduction",
 		"Tax Withholding Entry",
 	]);
+	const MRF_ROLES = new Set([
+		"MRF User",
+		"MRF Manager",
+		"MRF LOGISTICS USER",
+		"MRF ENGINEERING USER",
+		"MRF Sales Manager",
+		"MRF Sales User",
+		"MRF Procurement User",
+		"MRF Finance User",
+		"MRF Finance Manager",
+	]);
 	const EXCLUDED_MODULES = new Set([
 		"Accounts",
 	]);
@@ -117,6 +128,10 @@
 		return frappe.session?.user === "Administrator" || (frappe.user_roles || []).includes("Allow Rate");
 	}
 
+	function has_mrf_role() {
+		return (frappe.user_roles || []).some((role) => MRF_ROLES.has(role));
+	}
+
 	function is_excluded_module(meta) {
 		return EXCLUDED_MODULES.has(meta?.module);
 	}
@@ -133,7 +148,7 @@
 		const fieldname = String(df.fieldname || "").toLowerCase();
 		const label = String(df.label || "").toLowerCase();
 
-		if (ALWAYS_VISIBLE.has(fieldname)) return false;
+		if (ALWAYS_VISIBLE.has(fieldname) || (fieldname === "expected_compensation" && has_mrf_role())) return false;
 		if (FINANCIAL_FIELDTYPES.has(fieldtype)) return true;
 		if (fieldtype === "Float") {
 			return FINANCIAL_FLOAT_KEYWORDS.some((kw) => fieldname.includes(kw) || label.includes(kw));

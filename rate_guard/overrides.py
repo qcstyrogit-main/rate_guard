@@ -66,6 +66,18 @@ EXCLUDED_DOCTYPES = frozenset([
     "Tax Withholding Entry",
 ])
 
+MRF_ROLES = frozenset([
+    "MRF User",
+    "MRF Manager",
+    "MRF LOGISTICS USER",
+    "MRF ENGINEERING USER",
+    "MRF Sales Manager",
+    "MRF Sales User",
+    "MRF Procurement User",
+    "MRF Finance User",
+    "MRF Finance Manager",
+])
+
 EXCLUDED_MODULES = frozenset([
     "Accounts",
 ])
@@ -105,6 +117,13 @@ def has_allow_rate() -> bool:
     if user == "Guest":
         return False
     return "Allow Rate" in frappe.get_roles(user)
+
+
+def has_mrf_role() -> bool:
+    user = frappe.session.user
+    if user in ("Administrator", "Guest"):
+        return False
+    return bool(MRF_ROLES.intersection(frappe.get_roles(user)))
 
 
 _DOCTYPE_MODULE_CACHE = {}
@@ -442,7 +461,7 @@ def _is_financial_field(field) -> bool:
     fn = (getattr(field, "fieldname", None) or field.get("fieldname", "") or "").lower()
     lb = (getattr(field, "label", None) or field.get("label", "") or "").lower()
 
-    if fn in ALWAYS_VISIBLE:
+    if fn in ALWAYS_VISIBLE or (fn == "expected_compensation" and has_mrf_role()):
         return False
     if ft in FINANCIAL_FIELDTYPES:
         return True
@@ -466,7 +485,7 @@ def _is_financial_column(col) -> bool:
     else:
         return False
 
-    if fn in ALWAYS_VISIBLE:
+    if fn in ALWAYS_VISIBLE or (fn == "expected_compensation" and has_mrf_role()):
         return False
     if ft in FINANCIAL_FIELDTYPES:
         return True
