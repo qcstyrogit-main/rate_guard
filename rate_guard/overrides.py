@@ -64,6 +64,10 @@ EXCLUDED_DOCTYPES = frozenset([
     "Advance Taxes and Charges",
     "Payment Entry Deduction",
     "Tax Withholding Entry",
+    "Supplier Quotation",
+    "Supplier Quotation Item",
+    "Landed Cost Voucher",
+    "Landed Cost Item",
 ])
 
 MRF_ROLES = frozenset([
